@@ -1,4 +1,4 @@
-{"title": "Try it", "show": "world", "format": "4.156", "physics": 8, "result": "simulated",
+{"title": "Try it", "show": "world", "format": "4.159", "physics": 8, "result": "simulated",
  "place": "desk",
  "design": {"fixed": true, "bends": [
   {"part": "case", "from": ["case.half_x - 3 mm", "-24.6 mm", "-1 mm"], "to": ["case.half_x + 4 mm", "-3 mm", "case.slot_z"]},

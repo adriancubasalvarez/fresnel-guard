@@ -2,7 +2,7 @@ partdown 3
 part "Funda" {
   material "PETG"
   color "#1b1c1e"
-  made by print(walls: 4, infill: 30, supports: false)
+  made by print(walls: 4, infill: 30)
   or made by print(process: "SLS"), material "PA12"
 
   use board = part("board.part")
@@ -78,7 +78,6 @@ part "Funda" {
     hook_left = mirror(polygon(ramp), across: y) }
   ant_hooks = extrude(ant_hook_plan, 3 mm)
   // Ranuras en L: dejan cuatro brazos que ceden hacia fuera, a favor de las capas
-  // why: 1,6 mm de alto para que el puente, sin soportes, pueda caer un poco sin pegarse al brazo
   sketch slit_plan on yz {
     long_usb = rect(22 mm, 1.6 mm, center: [-14 mm, slot_z + 0.3 mm], corner: 0.45 mm)
     tip_usb = rect(1 mm, slot_z + 1.5 mm, center: [-25 mm + 0.5 mm, (slot_z + 0.5 mm - 1 mm) / 2])
@@ -88,13 +87,14 @@ part "Funda" {
     tip_ant = rect(1 mm, slot_z + 1.5 mm, center: [25.3 mm - 0.5 mm, (slot_z + 0.5 mm - 1 mm) / 2])
   }
   slits = cut(slit_plan)
-  // Columnitas en las ranuras: sostienen el techo al imprimir y dejan una capa de aire para no soldarse
-  // why: sin ellas el plastico colgaba sobre la ranura y la pestana quedaba dura
-  sketch prop_plan on xy(slot_z - 0.7 mm) {
-    props_right = repeat(rect(1.3 mm, 0.8 mm), at: [[half_x + 1.35 mm, -19.5 mm], [half_x + 1.35 mm, -14 mm], [half_x + 1.35 mm, -8.5 mm], [half_x + 1.35 mm, 8.5 mm], [half_x + 1.35 mm, 14 mm], [half_x + 1.35 mm, 19.7 mm]])
-    props_left = repeat(rect(1.3 mm, 0.8 mm), at: [[-half_x - 1.35 mm, -19.5 mm], [-half_x - 1.35 mm, -14 mm], [-half_x - 1.35 mm, -8.5 mm], [-half_x - 1.35 mm, 8.5 mm], [-half_x - 1.35 mm, 14 mm], [-half_x - 1.35 mm, 19.7 mm]])
+  // Tramo alto de cada ranura: 3 mm para sacar el soporte con una herramienta fina
+  // why: no llega a los topes de las esquinas, que se quedarian sin pared
+  param slit_tall = 3 mm in 1.6..4 mm "Ranuras: alto para sacar el soporte"
+  sketch tall_plan on xy(slot_z - 0.5 mm + slit_tall) {
+    tall_usb = repeat(rect(2.5 mm, 17.4 mm, center: [0, -11.7 mm]), at: [[-half_x - 1.2 mm, 0], [half_x + 1.2 mm, 0]])
+    tall_ant = repeat(rect(2.5 mm, 18.4 mm, center: [0, 12.2 mm]), at: [[-half_x - 1.2 mm, 0], [half_x + 1.2 mm, 0]])
   }
-  props = extrude(prop_plan, 1.6 mm)
+  tall = cut(tall_plan, depth: slit_tall - 1.2 mm)
 
   // Muescas en las paredes cortas donde enganchan los resaltes de la tapa inferior
   let catch_z = 3.8 mm

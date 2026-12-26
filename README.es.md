@@ -47,7 +47,7 @@ PETG, boquilla de 0,4 mm, sin pegamento. Cada pieza viene en 3MF (para imprimir)
 | Freenove: frontal, tapa trasera y soporte a 15° | [`carcasa/freenove`](carcasa/freenove) | 4 × M3 × 5 mm (placa) y 4 × M3 × 8 mm (tapa) |
 | Emisor: funda a presión y tapa inferior, para un ESP32 de 30 pines con USB-C | [`carcasa/emisor_clip`](carcasa/emisor_clip) | Ninguno |
 
-> Las carcasas están en pruebas de impresión. Las placas ESP32 varían: mide la tuya antes de imprimir la funda (está hecha para 28,3 × 51,5 mm). Imprime la funda y su tapa **sin soportes**.
+> Las carcasas están en pruebas de impresión. Las placas ESP32 varían: mide la tuya antes de imprimir la funda (está hecha para 28,3 × 51,5 mm). La funda lleva soporte **solo dentro de sus cuatro ranuras laterales**: el 3MF las trae marcadas para Bambu Studio (*normal (manual)*, estilo *ajustado*). Compruébalo en la vista previa y sácalo por el tramo alto de cada ranura antes de meter la placa. La tapa no necesita soportes.
 
 ## Colocar y probar
 
