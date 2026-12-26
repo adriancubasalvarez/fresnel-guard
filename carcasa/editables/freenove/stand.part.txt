@@ -1,0 +1,35 @@
+partdown 3
+part "Soporte" {
+  material "PETG"
+  color "#1b1c1e"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  use front = part("front.part")
+  use back = part("back.part")
+  param lean = 15 deg in 5..25 deg "Inclinacion"
+  param width = 60 mm in 40..90 mm "Ancho del soporte"
+  param play = 0.6 mm in 0.3..1 mm "Holgura de la ranura"
+  param letter = 5 mm in 4..5.4 mm "Alto de las letras"
+  param engrave = 0.6 mm in 0.3..1 mm "Fondo de las letras"
+  let slot_w = front.deep + back.plate_t + play
+  let s = sin(lean)
+  let c = cos(lean)
+  let fy = 8 mm
+  let fz = 3.5 mm + slot_w * s
+  let by = fy + slot_w * c
+  let bz = 3.5 mm
+  // Perfil: labio bajo delante, ranura inclinada y respaldo detras
+  sketch profile on yz {
+    side = polygon([[1 mm, 0], [60 mm, 0], [60 mm, 3 mm], [by + 24 mm * s + 3 mm * c, bz + 24 mm * c - 3 mm * s], [by + 24 mm * s, bz + 24 mm * c], [by, bz], [fy, fz], [fy + 5 mm * s, fz + 5 mm * c], [fy + 5 mm * s - 3 mm * c, fz + 5 mm * c + 3 mm * s]])
+  }
+  body = extrude(profile, width, both: true)
+  // Nombre hundido en el frente del labio, centrado bajo la rejilla del altavoz
+  let ty = fy + 5 mm * s - 3 mm * c
+  let tz = fz + 5 mm * c + 3 mm * s
+  frame lip_face = place(origin: [0, (1 mm + ty) / 2, tz / 2], z: [0, -tz / 1 mm, (ty - 1 mm) / 1 mm], x: [1, 0, 0])
+  sketch name_plan on lip_face { name = text("Fresnel Guard", height: letter, font: bold, at: [0, -letter / 2], align: center) }
+  name_cut = cut(name_plan, depth: engrave)
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+  frame cradle = place(origin: [0, fy + play / 2 * c, fz - play / 2 * s], z: [0, s, c], x: [1, 0, 0])
+}

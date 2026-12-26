@@ -1,0 +1,13 @@
+.pio/
+.vscode/
+__pycache__/
+pruebas/salida/
+
+# Copias de placas: pueden llevar datos personales
+copias/
+
+# Material local del video
+VIDEO/
+
+# Tomas originales de los videos
+MIS APORTES/

@@ -1,0 +1,12 @@
+partdown 3
+assembly "Funda a presion del emisor" {
+  use cover = part("cover.part")
+  use case = part("case.part")
+  use board = part("board.part")
+  // La tapa queda en la mesa; con 0 todo esta encajado
+  frame desk = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint stand = fixed(desk, cover.seat, same_way: true)
+  joint lift = prismatic(cover.seat, case.under, same_way: true, limit: 0..80 mm, at: 0 mm)
+  joint pull = prismatic(case.seat, board.seat, same_way: true, limit: -35..0 mm, at: 0 mm)
+  // La tapa aprieta la funda a proposito en los dos resaltes; por eso no hay comprobacion de choques
+}

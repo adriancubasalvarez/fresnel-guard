@@ -1,0 +1,71 @@
+{
+  "name": "Fresnel Guard - Emisor 2 / Transmitter 2",
+  "version": "0.1.0",
+  "new_install_prompt_erase": true,
+  "new_install_improv_wait_time": 0,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        {
+          "path": "emisor2_esp32-arranque.bin",
+          "offset": 4096
+        },
+        {
+          "path": "emisor2_esp32-particiones.bin",
+          "offset": 32768
+        },
+        {
+          "path": "emisor2_esp32-otadata.bin",
+          "offset": 57344
+        },
+        {
+          "path": "emisor2_esp32-programa.bin",
+          "offset": 65536
+        }
+      ]
+    },
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "emisor2_s3-arranque.bin",
+          "offset": 0
+        },
+        {
+          "path": "emisor2_s3-particiones.bin",
+          "offset": 32768
+        },
+        {
+          "path": "emisor2_s3-otadata.bin",
+          "offset": 57344
+        },
+        {
+          "path": "emisor2_s3-programa.bin",
+          "offset": 65536
+        }
+      ]
+    },
+    {
+      "chipFamily": "ESP32-C3",
+      "parts": [
+        {
+          "path": "emisor2_c3-arranque.bin",
+          "offset": 0
+        },
+        {
+          "path": "emisor2_c3-particiones.bin",
+          "offset": 32768
+        },
+        {
+          "path": "emisor2_c3-otadata.bin",
+          "offset": 57344
+        },
+        {
+          "path": "emisor2_c3-programa.bin",
+          "offset": 65536
+        }
+      ]
+    }
+  ]
+}

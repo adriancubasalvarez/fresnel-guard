@@ -1,0 +1,76 @@
+partdown 3
+part "Tapa inferior" {
+  material "PETG"
+  color "#1b1c1e"
+  made by print(walls: 4, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+
+  use case = part("case.part")
+  param floor_t = 2 mm in 1.4..3 mm "Grosor de la tapa"
+  param catch = 1 mm in 0.7..1.2 mm "Cuanto sobresale cada resalte"
+  param leaf_t = 1.8 mm in 1.2..2 mm "Grosor de las laminas"
+  param gap = 0.2 mm in 0.2..0.5 mm "Holgura con las paredes"
+  // why: sin apriete el resalte bailaba 0,3 mm en su muesca y la tapa quedaba floja
+  param grip = 0.55 mm in 0..0.6 mm "Apriete de la tapa"
+  // why: con 0,25 mm a cada lado la tapa se movia a lo ancho
+  param snug = 0.1 mm in 0.05..0.3 mm "Holgura a lo ancho"
+  param vent = 1.2 mm in 0.8..1.5 mm "Ancho de las rejillas"
+
+  // z = 0 es donde apoya la funda; la tapa queda por debajo
+  let hx = case.half_x
+  let y0 = case.usb_end
+  let y1 = case.ant_end
+  let leaf_top = case.catch_z + 2.2 mm
+  let side = hx - 4.05 mm
+
+  sketch plan on xy(-floor_t) { outline = rect(2 * (hx + case.wall), y1 - y0 + 2 * case.wall, center: [0, case.mid_y], corner: 4 mm) }
+  body = extrude(plan, floor_t)
+  // Mismo borde que las otras carcasas
+  foot = chamfer(edges(body.bottom, body.sides), 0.4 mm)
+
+  // Ranuras que liberan las dos laminas: salen de la cama y ceden de lado, a favor de las capas
+  sketch free_plan on xy {
+    usb_free = rect(side + 0.4 mm + 7 mm, gap + 0.5 mm + leaf_t + 1.7 mm, center: [(side + 0.4 mm - 7 mm) / 2, y0 - 0.5 mm + (gap + 0.5 mm + leaf_t + 1.7 mm) / 2], corner: 0.4 mm)
+    ant_free = rect(side + 0.4 mm + 7 mm, gap + 0.5 mm + leaf_t + 1.7 mm, center: [-(side + 0.4 mm - 7 mm) / 2, y1 + 0.5 mm - (gap + 0.5 mm + leaf_t + 1.7 mm) / 2], corner: 0.4 mm)
+  }
+  free = cut(free_plan, depth: floor_t + 1 mm)
+  sketch leaf_plan on xy(-floor_t) {
+    usb_leaf = rect(2 * side - 0.4 mm, leaf_t, center: [-0.2 mm, y0 + gap + leaf_t / 2])
+    ant_leaf = rect(2 * side - 0.4 mm, leaf_t, center: [0.2 mm, y1 - gap - leaf_t / 2])
+  }
+  leaves = extrude(leaf_plan, floor_t + leaf_top)
+  // Tacos que sujetan un extremo de cada lamina y centran la tapa entre los nervios de la funda
+  sketch root_plan on xy(-floor_t) {
+    usb_root = rect(side - 7 mm, 4 mm, center: [-(side + 7 mm) / 2, y0 + gap + 2 mm])
+    ant_root = rect(side - 7 mm, 4 mm, center: [(side + 7 mm) / 2, y1 - gap - 2 mm])
+  }
+  roots = extrude(root_plan, floor_t + leaf_top)
+  // Acerca los tacos a los nervios de la funda
+  let root_x = hx - 3.8 mm - snug
+  sketch root_fit_plan on xy(-floor_t) {
+    usb_fit = rect(0.5 mm, 4 mm, center: [-root_x + 0.25 mm, y0 + gap + 2 mm])
+    ant_fit = rect(0.5 mm, 4 mm, center: [root_x - 0.25 mm, y1 - gap - 2 mm])
+  }
+  root_fit = extrude(root_fit_plan, floor_t + leaf_top)
+  // Topes de los lados largos: empujan en el centro de la pared, que es rigido, y quedan por fuera de los pines
+  let sx = hx - snug
+  let stop = [[sx, -0.5 mm], [sx, 2.9 mm], [sx - 0.4 mm, 3.6 mm], [sx - 0.95 mm, 3.6 mm], [sx - 0.95 mm, 1.5 mm], [sx - 2.45 mm, 0 mm], [sx - 2.45 mm, -0.5 mm]]
+  sketch stop_plan on xz(2.8 mm) { stop_right = polygon(stop)
+    stop_left = mirror(polygon(stop), across: y) }
+  stops = extrude(stop_plan, 5.6 mm)
+  // Resaltes: la rampa larga entra a presion con el pulgar, la de 45 grados sujeta y sale haciendo palanca
+  let cz = case.catch_z
+  sketch usb_catch_plan on yz(4.6 mm) { usb_bump = polygon([[y0 + gap + 0.4 mm, cz - catch - 0.8 mm + gap - grip], [y0 + gap - catch, cz - 0.4 mm + gap - grip], [y0 + gap - catch, cz + 0.2 mm], [y0 + gap, cz + 0.2 mm + 1.7 * catch], [y0 + gap + 0.4 mm, cz + 0.2 mm + 1.7 * catch]]) }
+  usb_catch = extrude(usb_catch_plan, 5 mm)
+  sketch ant_catch_plan on yz(-9.6 mm) { ant_bump = polygon([[y1 - gap - 0.4 mm, cz - catch - 0.8 mm + gap - grip], [y1 - gap - 0.4 mm, cz + 0.2 mm + 1.7 * catch], [y1 - gap, cz + 0.2 mm + 1.7 * catch], [y1 - gap + catch, cz + 0.2 mm], [y1 - gap + catch, cz - 0.4 mm + gap - grip]]) }
+  ant_catch = extrude(ant_catch_plan, 5 mm)
+  // Rejillas en el centro, lejos de las dos filas de pines
+  sketch vent_plan on xy { vents = repeat(rect(vent, 26 mm, center: [0, case.mid_y], corner: 0.5 mm), at: [[-5.6 mm, 0], [-2.8 mm, 0], [0, 0], [2.8 mm, 0], [5.6 mm, 0]]) }
+  vents = cut(vent_plan, depth: floor_t + 1 mm)
+  // Muescas para la una, una a cada lado
+  sketch nail_plan on xy { nails = repeat(rect(3.2 mm, 12 mm, center: [0, case.mid_y], corner: 0.8 mm), at: [[-hx - case.wall, 0], [hx + case.wall, 0]]) }
+  nails = cut(nail_plan, depth: 0.8 mm)
+
+  frame print_bed = place(body.bottom, at: [0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

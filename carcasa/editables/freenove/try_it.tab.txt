@@ -1,0 +1,83 @@
+{
+ "title": "Try it",
+ "show": "world",
+ "format": "4.156",
+ "physics": 8,
+ "result": "simulated",
+ "place": "desk",
+ "joints": {
+  "lift": {
+   "sound": "plain"
+  },
+  "open": {
+   "sound": "plain"
+  }
+ },
+ "camera": {
+  "from": [
+   "-60 deg",
+   "22 deg"
+  ],
+  "at": [
+   0,
+   "30 mm",
+   "70 mm"
+  ],
+  "span": "330 mm"
+ },
+ "scenes": [
+  {
+   "title": "Sacar y abrir",
+   "duration": "10 s",
+   "expect": [
+    "joint of lift under 2 mm",
+    "joint of open under 2 mm"
+   ],
+   "steps": [
+    {
+     "t": "0 s",
+     "for": "0.3 s",
+     "drive": "open",
+     "to": 0,
+     "steady": true,
+     "hold": "2.3 s"
+    },
+    {
+     "t": "0.6 s",
+     "for": "1.6 s",
+     "drive": "lift",
+     "to": "55 mm",
+     "steady": true,
+     "hold": "5.1 s",
+     "button": "Sacar del soporte"
+    },
+    {
+     "t": "2.7 s",
+     "for": "1.4 s",
+     "drive": "open",
+     "to": "40 mm",
+     "steady": true,
+     "hold": "1.2 s",
+     "button": "Abrir la tapa"
+    },
+    {
+     "t": "5.4 s",
+     "for": "1.4 s",
+     "drive": "open",
+     "to": 0,
+     "steady": true,
+     "hold": "3.2 s",
+     "button": "Cerrar la tapa"
+    },
+    {
+     "t": "7.4 s",
+     "for": "1.6 s",
+     "drive": "lift",
+     "to": 0,
+     "steady": true,
+     "button": "Poner en el soporte"
+    }
+   ]
+  }
+ ]
+}

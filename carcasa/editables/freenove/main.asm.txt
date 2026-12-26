@@ -1,0 +1,14 @@
+partdown 3
+assembly "Carcasa de la Freenove" {
+  use stand = part("stand.part")
+  use front = part("front.part")
+  use board = part("board.part")
+  use speaker = part("speaker.part")
+  use back = part("back.part")
+  // La carcasa se saca del soporte hacia arriba
+  joint lift = prismatic(stand.cradle, front.lifted, same_way: true, limit: 0..60 mm, at: 0 mm)
+  joint board_on = fixed(front.board_seat, board.seat, same_way: true)
+  joint speaker_on = fixed(front.speaker_seat, speaker.seat, same_way: true)
+  joint open = prismatic(front.back, back.seat, same_way: true, limit: 0..60 mm, at: 0 mm)
+  // La tapa aprieta el altavoz a proposito con los dos muelles; por eso no hay comprobacion de choques
+}

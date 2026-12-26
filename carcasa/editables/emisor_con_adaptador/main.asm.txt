@@ -1,0 +1,11 @@
+partdown 3
+assembly "Carcasa del emisor" {
+  use base = part("base.part")
+  use board = part("board.part")
+  use cover = part("cover.part")
+  joint board_on = fixed(base.board_seat, board.seat, same_way: true)
+  // La tapa baja recta sobre la base, sin el cable puesto
+  joint lift = prismatic(base.seat, cover.seat, same_way: true, limit: 0..60 mm, at: 0 mm)
+  check clearance(cover, board) >= 0.8 mm
+  check no_collisions()
+}

@@ -1,0 +1,46 @@
+partdown 3
+part "Base" {
+  material "PETG"
+  color "#1b1c1e"
+  made by print(walls: 3, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+
+  param board_x = 66 mm "Placa: lado del USB"
+  param board_y = 63 mm "Placa: el otro lado"
+  param holes_x = 61 mm "Agujeros: en el lado del USB"
+  param holes_y = 58 mm "Agujeros: en el otro lado"
+  param gap = 1.2 mm in 0.8..3 mm "Holgura alrededor de la placa"
+  param wall = 2.4 mm in 2..4 mm "Pared de la tapa"
+  param floor_t = 3 mm in 2.4..5 mm "Grosor del fondo"
+  param post_h = 4 mm in 4..12 mm "Alto de los postes"
+  param play = 0.25 mm in 0.15..0.4 mm "Juego entre base y tapa"
+  let in_x = board_x + 2 * gap
+  let in_y = board_y + 2 * gap
+
+  // Los tornillos de la tapa entran a media altura de fondo y taco
+  let lug_h = post_h - 0.6 mm
+  let screw_z = (floor_t + lug_h) / 2
+
+  // Fondo: encaja dentro de la tapa y la centra
+  sketch floor_plan on xy { outline = rect(in_x - 2 * play, in_y - 2 * play, corner: 1.25 mm) }
+  plate = extrude(floor_plan, floor_t)
+  // Tacos donde agarran los dos tornillos de la tapa, bajo la placa
+  sketch lug_plan on plate.top {
+    front_lug = rect(12 mm, 9 mm, center: [0, -(in_y / 2 - play - 4.5 mm)])
+    back_lug = rect(12 mm, 9 mm, center: [0, in_y / 2 - play - 4.5 mm])
+  }
+  lugs = extrude(lug_plan, lug_h)
+  // Postes de la placa: dejan sitio a las soldaduras de abajo
+  sketch post_plan on plate.top { posts = repeat(circle(d: 6 mm), at: grid(center: [0, 0], count: [2, 2], step: [holes_x, holes_y])) }
+  posts = extrude(post_plan, post_h)
+  // Tornillos M3 de rosca para plastico
+  board_screws = hole(posts.top, at: grid(center: [0, 0], count: [2, 2], step: [holes_x, holes_y]), d: 2.9 mm)
+  front_screw = hole(plate.front, at: [0, screw_z], d: 2.9 mm, depth: 8 mm)
+  back_screw = hole(plate.back, at: [0, screw_z], d: 2.9 mm, depth: 8 mm)
+  // Bisel que evita el pie de elefante y guia la tapa
+  foot = chamfer(edges(plate.bottom, plate.sides), 0.4 mm)
+
+  frame print_bed = place(plate.bottom, at: [0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame board_seat = place(origin: [0, 0, floor_t + post_h], z: [0, 0, 1], x: [1, 0, 0])
+}

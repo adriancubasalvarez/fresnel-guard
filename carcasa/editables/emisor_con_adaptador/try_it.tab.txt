@@ -1,0 +1,10 @@
+{"title": "Try it", "show": "world", "format": "4.156", "physics": 8, "result": "simulated",
+ "place": "desk",
+ "joints": {"lift": {"sound": "plain"}},
+ "grips": {"cover": {"kind": "claw", "at": [0, 0, "cover.zsize"], "from": [0, 0, 1], "thumb": [1, 0, 0]}},
+ "camera": {"from": ["-60 deg", "28 deg"], "at": [0, 0, "35 mm"], "span": "260 mm"},
+ "scenes": [
+  {"title": "Abrir y cerrar", "duration": "7 s", "expect": ["joint of lift under 2 mm"], "inputs": ["60 mm <= base.board_x <= 72 mm"],
+   "steps": [
+    {"t": "0.6 s", "for": "1.6 s", "drive": "lift", "to": "55 mm", "grip": "cover", "steady": true, "hold": "1.2 s", "button": "Quitar la tapa"},
+    {"t": "4.2 s", "for": "1.6 s", "drive": "lift", "to": 0, "grip": "cover", "steady": true, "button": "Poner la tapa"}]}]}

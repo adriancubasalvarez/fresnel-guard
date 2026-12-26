@@ -1,0 +1,35 @@
+partdown 3
+part "Tapa" {
+  material "PETG"
+  color "#1b1c1e"
+  made by print(walls: 3, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+
+  use base = part("base.part")
+  // why: 25 mm pedidos por el usuario, del fondo al techo
+  param inside_h = 25 mm in 24..45 mm "Altura interior"
+  // why: 16 mm medidos por el usuario desde la base de la placa
+  param usb_h = 16 mm in 10..25 mm "Altura del centro del USB"
+  param usb_wide = 14 mm in 10..20 mm "Ancho de la boca del USB"
+  param usb_tall = 9 mm in 6..14 mm "Alto de la boca del USB"
+  let deep = base.floor_t + inside_h
+  let usb_z = base.floor_t + base.post_h + usb_h
+
+  // z = 0 es la mesa: la tapa baja hasta abajo y rodea el fondo
+  sketch plan on xy { outline = rect(base.in_x + 2 * base.wall, base.in_y + 2 * base.wall, corner: 5 mm) }
+  body = extrude(plan, deep + base.wall)
+  sketch hollow_plan on body.bottom { hollow = rect(base.in_x, base.in_y, corner: 1.5 mm) }
+  hollow = cut(hollow_plan, depth: deep)
+  // Boca para la clavija USB, centrada en el lado de 66
+  sketch usb_plan on body.front { mouth = rect(usb_wide, usb_tall, center: [0, usb_z], corner: 2.5 mm) }
+  usb_mouth = cut(usb_plan, depth: 4 mm)
+  usb_lead = chamfer(edges(body.front, usb_mouth), 0.6 mm)
+  // Pasos de los tornillos M3 que sujetan la tapa
+  front_pass = hole(body.front, at: [0, base.screw_z], d: 3.4 mm, depth: 4 mm)
+  back_pass = hole(body.back, at: [0, base.screw_z], d: 3.4 mm, depth: 4 mm)
+  top_edge = chamfer(edges(body.top, body.sides), 1.5 mm)
+  seam = chamfer(edges(body.bottom, body.sides), 0.5 mm)
+
+  frame print_bed = place(body.top, at: [0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

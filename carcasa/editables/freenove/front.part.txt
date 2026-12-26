@@ -1,0 +1,87 @@
+partdown 3
+part "Frontal" {
+  material "PETG"
+  color "#1b1c1e"
+  made by print(walls: 4, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  // z = 0 es la cara de la pantalla; se mira desde dentro: el USB queda en +x
+  param board_x = 86 mm "Placa: largo"
+  param board_y = 50 mm "Placa: alto"
+  param holes_x = 78 mm "Agujeros de la placa: a lo largo"
+  param holes_y = 42 mm "Agujeros de la placa: a lo alto"
+  param wall = 2.4 mm in 2..4 mm "Pared"
+  param side_gap = 2 mm in 1.5..5 mm "Hueco a los lados de la placa"
+  param top_gap = 7 mm in 7..12 mm "Hueco sobre la placa"
+  // why: deja sitio a la clavija del altavoz, que asoma por este borde
+  param plug_gap = 6.5 mm in 6..12 mm "Hueco para la clavija del altavoz"
+  // why: 15 mm de fondo y 4,35 mm de postes son los de la carcasa ya probada
+  param inside_z = 15 mm in 15..25 mm "Fondo interior"
+  param post_h = 4.35 mm in 4..6 mm "Alto de los postes de la placa"
+  param speaker_x = 41.5 mm in 30..60 mm "Hueco del altavoz: ancho"
+  param speaker_y = 29.5 mm in 20..40 mm "Hueco del altavoz: alto"
+  param usb_wide = 14 mm in 11..18 mm "Ancho de la boca del USB"
+  param usb_tall = 9 mm in 7..11 mm "Alto de la boca del USB"
+  let rim = 1.5 mm
+  let in_x = board_x + 2 * side_gap
+  let in_y = top_gap + board_y + plug_gap + rim + speaker_y + rim
+  let out_x = in_x + 2 * wall
+  let out_y = in_y + 2 * wall
+  let deep = wall + inside_z
+  let board_cy = in_y / 2 - top_gap - board_y / 2
+  let speaker_cy = -in_y / 2 + rim + speaker_y / 2
+  // Conector SPEAKER: 36,4 mm desde el borde del USB (plano y foto)
+  let plug_x = board_x / 2 - 36.4 mm
+  let screw_x = in_x / 2 - 3.5 mm
+  let screw_y = in_y / 2 - 3.6 mm
+  let screws = grid(center: [0, 0], count: [2, 2], step: [2 * screw_x, 2 * screw_y])
+
+  sketch plan on xy { outline = rect(out_x, out_y, corner: 5 mm) }
+  body = extrude(plan, deep)
+  sketch hollow_plan on body.top { hollow = rect(in_x, in_y, corner: 2.6 mm) }
+  hollow = cut(hollow_plan, depth: inside_z)
+  // Torres de los tornillos de la tapa trasera
+  sketch tower_plan on xy(wall - 0.5 mm) { 
+    towers = repeat(circle(d: 6 mm), at: screws)
+    tower_webs = repeat(rect(4.5 mm, 4.6 mm), at: grid(center: [0, 0], count: [2, 2], step: [in_x - 2.5 mm, in_y - 2.6 mm]))
+  }
+  towers = extrude(tower_plan, inside_z - 2 mm + 0.5 mm)
+  sketch tap_plan on xy(deep - 2 mm) { taps = repeat(circle(d: 2.9 mm), at: screws) }
+  tower_taps = cut(tap_plan, depth: 8 mm)
+  // Postes de la placa
+  sketch post_plan on xy(wall - 0.5 mm) { posts = repeat(circle(d: 6 mm), at: grid(center: [0, board_cy], count: [2, 2], step: [holes_x, holes_y])) }
+  posts = extrude(post_plan, post_h + 0.5 mm)
+  sketch post_tap_plan on xy(wall + post_h) { post_taps = repeat(circle(d: 2.9 mm), at: grid(center: [0, board_cy], count: [2, 2], step: [holes_x, holes_y])) }
+  post_taps = cut(post_tap_plan, depth: post_h + 0.4 mm)
+  // Marco del altavoz, pegado al borde del conector
+  sketch rim_plan on xy(wall - 0.5 mm) { frame_box = rect(speaker_x + 2 * rim, speaker_y + 2 * rim + 0.5 mm, center: [0, speaker_cy - 0.25 mm], corner: 8 mm) }
+  speaker_rim = extrude(rim_plan, 10.5 mm)
+  sketch pocket_plan on xy(wall + 10 mm) { pocket = rect(speaker_x, speaker_y, center: [0, speaker_cy], corner: 7 mm) }
+  speaker_pocket = cut(pocket_plan, depth: 8 mm)
+  sketch cone_plan on xy(wall + 2 mm) { cone = rect(speaker_x - 3 mm, speaker_y - 3 mm, center: [0, speaker_cy], corner: 5.5 mm) }
+  cone_space = cut(cone_plan, depth: 2 mm)
+  // Salidas del cable: una bajo el conector y una en cada extremo
+  sketch wire_plan on xy(wall + 10 mm) {
+    plug_way = rect(14 mm, 6 mm, center: [plug_x, speaker_cy + speaker_y / 2 + rim / 2])
+    end_way = rect(speaker_x + 8 mm, 10 mm, center: [0, speaker_cy])
+  }
+  wire_ways = cut(wire_plan, depth: 8 mm)
+  sketch grille_plan on xy(wall) { grille = repeat(circle(d: 3.5 mm), at: spread(rect(speaker_x - 4 mm, speaker_y - 4 mm, center: [0, speaker_cy], corner: 5 mm), step: 5.4 mm, margin: 1.75 mm, stagger: true)) }
+  grille = cut(grille_plan, depth: wall)
+  // Ventana de la pantalla: centro 3 mm hacia la antena
+  sketch window_plan on xy(wall) { window = rect(60 mm, 44 mm, center: [-3 mm, board_cy], corner: 2 mm) }
+  window = cut(window_plan, depth: wall)
+  window_lead = chamfer(edges(body.bottom, window), 1.2 mm)
+  // Boca del USB, a la altura del conector de la placa
+  sketch usb_plan on body.right { mouth = rect(usb_wide, usb_tall, center: [board_cy, wall + 8 mm], corner: 2.5 mm) }
+  usb_mouth = cut(usb_plan, depth: wall + 0.5 mm)
+  usb_lead = chamfer(edges(body.right, usb_mouth), 0.6 mm)
+  face_edge = chamfer(edges(body.bottom, body.sides), 1.5 mm)
+  seam = chamfer(edges(body.top, body.sides), 0.4 mm)
+
+  frame print_bed = place(body.bottom, at: [0, 0])
+  frame lifted = place(origin: [0, -out_y / 2, 0], z: [0, 1, 0], x: [-1, 0, 0])
+  frame back = place(origin: [0, 0, deep], z: [0, 0, 1], x: [1, 0, 0])
+  frame board_seat = place(origin: [0, board_cy, wall + post_h], z: [0, 0, 1], x: [1, 0, 0])
+  frame speaker_seat = place(origin: [0, speaker_cy, wall + 2 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

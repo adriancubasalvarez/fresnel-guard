@@ -1,0 +1,48 @@
+partdown 3
+part "Tapa trasera" {
+  material "PETG"
+  color "#1b1c1e"
+  made by print(walls: 4, infill: 15, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+
+  use front = part("front.part")
+  param plate_t = 3 mm in 2.4..5 mm "Grosor de la tapa"
+  param play = 0.25 mm in 0.15..0.4 mm "Juego del encaje"
+  // z = 0 es la cara de fuera; se mira desde dentro: el USB queda en -x
+  sketch plan on xy { outline = rect(front.out_x, front.out_y, corner: 5 mm) }
+  plate = extrude(plan, plate_t)
+  let screws = grid(center: [0, 0], count: [2, 2], step: [2 * front.screw_x, 2 * front.screw_y])
+  // Refuerzo bajo la cabeza de cada tornillo
+  sketch boss_plan on plate.top { bosses = repeat(circle(d: 9.4 mm), at: screws) & rect(front.in_x - 2 * play, front.in_y - 2 * play, corner: 2.4 mm) }
+  bosses = extrude(boss_plan, 2 mm - 0.1 mm)
+  // Pestanas que centran la tapa dentro del frontal
+  sketch lip_plan on plate.top {
+    long_lips = repeat(rect(60 mm, 1.6 mm), at: [[0, front.in_y / 2 - play - 0.8 mm], [0, -(front.in_y / 2 - play - 0.8 mm)]])
+    side_lips = repeat(rect(1.6 mm, 60 mm), at: [[front.in_x / 2 - play - 0.8 mm, 0], [-(front.in_x / 2 - play - 0.8 mm), 0]])
+  }
+  lips = extrude(lip_plan, 2 mm)
+  // Muelles del altavoz: dos puentes finos, sujetos por los extremos, con un boton que lo aprieta al cerrar
+  // why: ceden hacia la tapa a favor de las capas y se imprimen sin soportes
+  param speaker_gap = 3 mm in 2.5..8 mm "Hueco entre el altavoz y la tapa"
+  param squeeze = 0.6 mm in 0.2..0.8 mm "Cuanto ceden los muelles"
+  let beam_z = speaker_gap + squeeze - 2.2 mm
+  sketch spring_foot_plan on xy(plate_t - 0.5 mm) { spring_feet = repeat(rect(6 mm, 3 mm), at: grid(center: [0, front.speaker_cy], count: [2, 2], step: [22 mm, 25 mm])) }
+  spring_feet = extrude(spring_foot_plan, beam_z + 1.5 mm)
+  sketch spring_plan on xy(plate_t + beam_z) { springs = repeat(rect(4 mm, 23 mm), at: [[-11 mm, front.speaker_cy], [11 mm, front.speaker_cy]]) }
+  springs = extrude(spring_plan, 1 mm)
+  sketch button_pad_plan on xy(plate_t + beam_z + 0.8 mm) { pads = repeat(circle(d: 4 mm), at: [[-11 mm, front.speaker_cy], [11 mm, front.speaker_cy]]) }
+  pads = extrude(button_pad_plan, 1.4 mm)
+  // Tornillos M3 x 8, con la cabeza escondida
+  passes = hole(plate.bottom, at: screws, d: 3.4 mm, counterbore_d: 6.4 mm, counterbore_depth: 2.2 mm)
+  // Rejilla por donde sale la luz del LED de la placa
+  // rough: el LED esta a 46 mm del USB; 5 mm por debajo del centro sale de una foto
+  sketch light_plan on plate.top { light = repeat(circle(d: 4 mm), at: [[3 mm, front.board_cy - 5 mm]]) + repeat(circle(d: 4 mm), at: ring(center: [3 mm, front.board_cy - 5 mm], d: 11 mm, count: 6, start: 90 deg)) + repeat(circle(d: 4 mm), at: ring(center: [3 mm, front.board_cy - 5 mm], d: 22 mm, count: 12, start: 90 deg)) }
+  light_grille = cut(light_plan)
+  // rough: BOOT (arriba) y RESET (abajo) segun el plano de una placa casi igual
+  sketch button_plan on plate.top { buttons = repeat(circle(d: 3.5 mm), at: [[-39.7 mm, front.board_cy + 11.6 mm], [-39.7 mm, front.board_cy - 11.6 mm]]) }
+  button_holes = cut(button_plan)
+  outer_edge = chamfer(edges(plate.bottom, plate.sides), 1.5 mm)
+
+  frame print_bed = place(plate.bottom, at: [0, 0])
+  frame seat = place(origin: [0, 0, plate_t], z: [0, 0, -1], x: [-1, 0, 0])
+}

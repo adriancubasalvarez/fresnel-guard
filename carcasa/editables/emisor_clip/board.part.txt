@@ -1,0 +1,50 @@
+partdown 3
+part "ESP32 de 30 pines" {
+  bought
+  designation "ESP32 DevKit de 30 pines con USB-C"
+  material "FR4" (density: 1850 kg/m3)
+  color "#23272e"
+
+  // rough: largo y ancho salen de la foto de la placa, a escala con el paso de 2,54 mm de los pines
+  param width = 28.3 mm in 25..31 mm "Placa: ancho"
+  param length = 51.5 mm in 47..56 mm "Placa: largo"
+  // rough: medidas habituales, sin comprobar en la placa
+  param pcb_t = 1.6 mm in 1..2 mm "Placa: grosor"
+  param pin_drop = 9 mm in 3..14 mm "Pines: cuanto cuelgan bajo la placa"
+  param row_gap = 25.4 mm in 22..26 mm "Pines: entre las dos filas"
+  param usb_out = 1.3 mm in 0..2.5 mm "USB: cuanto sobresale"
+  let pins_y = 1.4 mm
+
+  // z = 0 es la cara de abajo de la placa; el USB mira a -Y
+  sketch pcb_plan on xy { 
+    outline = rect(width, length, corner: 0.8 mm) - repeat(circle(d: 3 mm), at: grid(center: [0, 0], count: [2, 2], step: [23.6 mm, 46.6 mm])) }
+  pcb = extrude(pcb_plan, pcb_t)
+  // Plastico negro de las tiras de pines
+  sketch strip_plan on pcb.bottom { strips = repeat(rect(2.5 mm, 38.1 mm, center: [0, -pins_y]), at: [[-row_gap / 2, 0], [row_gap / 2, 0]]) }
+  strips = extrude(strip_plan, 2.5 mm)
+  // 30 pines que cuelgan, y sus puntas soldadas por arriba
+  sketch pin_plan on xy(-pin_drop) { pins = repeat(rect(0.64 mm, 0.64 mm), at: grid(center: [0, pins_y], count: [2, 15], step: [row_gap, 2.54 mm])) }
+  pins = extrude(pin_plan, pin_drop + pcb_t + 1.8 mm)
+  // Modulo de radio: la antena queda en el extremo opuesto al USB
+  sketch module_plan on pcb.top { module = rect(18 mm, 25.5 mm, center: [0, length / 2 + 0.5 mm - 12.75 mm]) }
+  module = extrude(module_plan, 0.8 mm)
+  sketch can_plan on module.top { can = rect(15.8 mm, 17.6 mm, center: [0, length / 2 - 15.2 mm]) }
+  can = extrude(can_plan, 2.4 mm)
+  // Conector USB-C
+  sketch usb_plan on xz(length / 2 + usb_out) { shell = rect(9 mm, 3.2 mm, center: [0, pcb_t + 1.6 mm], corner: 1.4 mm) }
+  usb = extrude(usb_plan, 7.3 mm, down: true)
+  sketch mouth_plan on usb.front { mouth = rect(8.3 mm, 2.5 mm, center: [0, pcb_t + 1.6 mm], corner: 1.2 mm) - rect(6.6 mm, 0.7 mm, center: [0, pcb_t + 1.6 mm]) }
+  mouth = cut(mouth_plan, depth: 5 mm)
+  // Botones EN y BOOT, chip USB, regulador y los dos LED
+  sketch parts_plan on pcb.top {
+    buttons = repeat(rect(3 mm, 4 mm, center: [0, -22 mm]), at: [[-7.6 mm, 0], [7.6 mm, 0]])
+    chip = rect(4 mm, 10 mm, center: [3.2 mm, -11 mm])
+    regulator = rect(6.5 mm, 3.5 mm, center: [-6 mm, -9.5 mm])
+    leds = repeat(rect(1.6 mm, 0.8 mm, center: [0, -3.2 mm]), at: [[-0.6 mm, 0], [5 mm, 0]])
+  }
+  parts = extrude(parts_plan, 1.7 mm)
+  color usb "#b9bdc2"
+  color can "#a9adb2"
+  color pins "#c9a54a"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,12 @@
+partdown 3
+part "Altavoz" {
+  bought
+  designation "Altavoz pequeno que trae la placa"
+  material "Altavoz" (density: 2000 kg/m3)
+  color "#c9ccd1"
+  use front = part("front.part")
+  // rough: el contorno sale del hueco de la carcasa probada; el grosor (10 mm) esta medido
+  sketch plan on xy { outline = rect(front.speaker_x - 1 mm, front.speaker_y - 1 mm, corner: 6.5 mm) }
+  body = extrude(plan, 10 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

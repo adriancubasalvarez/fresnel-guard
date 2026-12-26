@@ -1,0 +1,109 @@
+partdown 3
+part "Funda" {
+  material "PETG"
+  color "#1b1c1e"
+  made by print(walls: 4, infill: 30, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+
+  use board = part("board.part")
+  // why: los pines llevan tension, por eso la funda es mas larga que ellos y quedan en el aire
+  param pin_clear = 2 mm in -3..6 mm "Hueco bajo los pines (negativo: asoman)"
+  param headroom = 6.5 mm in 5..12 mm "Hueco sobre la placa"
+  param wall = 2.2 mm in 1.8..3 mm "Pared"
+  param play = 0.3 mm in 0.15..0.6 mm "Holgura a cada lado de la placa"
+  param hook = 1 mm in 0.8..1.5 mm "Cuanto entra cada pestana"
+  // why: con brazos mas gruesos el PETG se estiraba mas del 2,5 % al encajar
+  param arm_t = 1.7 mm in 1.3..2.2 mm "Grosor de los brazos"
+  param usb_wide = 13 mm in 10..18 mm "Boca del USB: ancho"
+  param usb_tall = 7.5 mm in 5..9 mm "Boca del USB: alto"
+
+  // z = 0 es la mesa y la placa se apoya a la altura seat_z
+  let seat_z = board.pin_drop + pin_clear
+  let top_z = seat_z + board.pcb_t
+  let half_x = board.width / 2 + play
+  let usb_end = -(board.length / 2 + board.usb_out + 0.3 mm)
+  let ant_end = board.length / 2 + 1 mm
+  let mid_y = (usb_end + ant_end) / 2
+  let in_y = ant_end - usb_end
+  let ceil_z = top_z + headroom
+
+  sketch plan on xy { outline = rect(2 * (half_x + wall), in_y + 2 * wall, center: [0, mid_y], corner: 4 mm) }
+  body = extrude(plan, ceil_z + wall)
+  sketch hollow_plan on body.bottom { hollow = rect(2 * half_x, in_y, center: [0, -mid_y], corner: 1 mm) }
+  hollow = cut(hollow_plan, depth: ceil_z)
+  // Techo en bisel: acorta el puente al imprimir de pie
+  sketch vault_plan on xz(-ant_end - 0.5 mm) {
+    left_vault = polygon([[-half_x - 0.5 mm, ceil_z + 0.5 mm], [-half_x - 0.5 mm, ceil_z - 4 mm - 0.5 mm], [-half_x + 4.5 mm, ceil_z + 0.5 mm]])
+    right_vault = polygon([[half_x + 0.5 mm, ceil_z + 0.5 mm], [half_x - 4.5 mm, ceil_z + 0.5 mm], [half_x + 0.5 mm, ceil_z - 4 mm - 0.5 mm]])
+  }
+  vault = extrude(vault_plan, in_y + 1 mm)
+  // Topes de las cuatro esquinas: la placa se apoya aqui por arriba
+  sketch stops_plan on xy(top_z) {
+    usb_left = polygon([[-half_x - 0.5 mm, usb_end - 0.5 mm], [-half_x + 6.5 mm, usb_end - 0.5 mm], [-half_x - 0.5 mm, usb_end + 6.5 mm]])
+    usb_right = polygon([[half_x + 0.5 mm, usb_end - 0.5 mm], [half_x + 0.5 mm, usb_end + 6.5 mm], [half_x - 6.5 mm, usb_end - 0.5 mm]])
+    ant_left = polygon([[-half_x - 0.5 mm, ant_end + 0.5 mm], [-half_x - 0.5 mm, ant_end - 5 mm], [-half_x + 5 mm, ant_end + 0.5 mm]])
+    ant_right = polygon([[half_x + 0.5 mm, ant_end + 0.5 mm], [half_x - 5 mm, ant_end + 0.5 mm], [half_x + 0.5 mm, ant_end - 5 mm]])
+  }
+  stops = extrude(stops_plan, headroom + 0.5 mm)
+  // Nervios que centran la placa a lo largo y aguantan el tiron del cable
+  sketch ribs_plan on xy {
+    usb_ribs = repeat(rect(2.4 mm, board.usb_out + 0.55 mm, center: [0, usb_end + (board.usb_out + 0.55 mm) / 2 - 0.5 mm]), at: [[-half_x + 2.6 mm, 0], [half_x - 2.6 mm, 0]])
+    ant_ribs = repeat(rect(2.4 mm, 1.25 mm, center: [0, ant_end - 0.125 mm]), at: [[-half_x + 2.6 mm, 0], [half_x - 2.6 mm, 0]])
+  }
+  ribs = extrude(ribs_plan, ceil_z + 0.5 mm)
+  // Boca para la clavija USB-C
+  sketch usb_plan on body.front { mouth = rect(usb_wide, usb_tall, center: [0, top_z + 1.6 mm], corner: 2.5 mm) }
+  usb_mouth = cut(usb_plan, depth: wall + 0.2 mm)
+  usb_lead = chamfer(edges(body.front, usb_mouth), 0.6 mm)
+
+  // Mismos bordes que las otras carcasas
+  top_edge = chamfer(edges(body.top, body.sides), 1.5 mm)
+  foot = chamfer(edges(body.bottom, body.sides), 0.4 mm)
+
+  // Rebaje por dentro: hace los brazos mas finos que la pared
+  let slot_z = seat_z + 0.3 mm
+  sketch thin_plan on xy(slot_z) {
+    usb_thin = repeat(rect(2 * (wall - arm_t), 21.6 mm, center: [0, -14 mm]), at: [[-half_x, 0], [half_x, 0]])
+    ant_thin = repeat(rect(2 * (wall - arm_t), 21.6 mm, center: [0, 14 mm]), at: [[-half_x, 0], [half_x, 0]])
+  }
+  thin = cut(thin_plan, depth: slot_z + 1 mm)
+
+  // Pestanas: rampa de entrada y un escalon plano que sujeta la placa por debajo
+  let hook_z = seat_z - 0.2 mm
+  let ramp = [[half_x + 0.8 mm, hook_z], [half_x - hook, hook_z], [half_x - hook, hook_z - 1 mm], [half_x, hook_z - 4.8 mm], [half_x + 0.8 mm, hook_z - 4.8 mm]]
+  sketch usb_hook_plan on xz(18.6 mm) { hook_right = polygon(ramp) 
+    hook_left = mirror(polygon(ramp), across: y) }
+  usb_hooks = extrude(usb_hook_plan, 5.8 mm)
+  sketch ant_hook_plan on xz(-24.2 mm) { hook_right = polygon(ramp) 
+    hook_left = mirror(polygon(ramp), across: y) }
+  ant_hooks = extrude(ant_hook_plan, 3 mm)
+  // Ranuras en L: dejan cuatro brazos que ceden hacia fuera, a favor de las capas
+  // why: 1,6 mm de alto para que el puente, sin soportes, pueda caer un poco sin pegarse al brazo
+  sketch slit_plan on yz {
+    long_usb = rect(22 mm, 1.6 mm, center: [-14 mm, slot_z + 0.3 mm], corner: 0.45 mm)
+    tip_usb = rect(1 mm, slot_z + 1.5 mm, center: [-25 mm + 0.5 mm, (slot_z + 0.5 mm - 1 mm) / 2])
+    long_ant = rect(22.3 mm, 1.6 mm, center: [14.15 mm, slot_z + 0.3 mm], corner: 0.45 mm)
+    // Final redondo: reparte el esfuerzo en la raiz del brazo
+    relief = repeat(circle(d: 2.4 mm), at: [[-4 mm, slot_z - 0.7 mm], [4 mm, slot_z - 0.7 mm]])
+    tip_ant = rect(1 mm, slot_z + 1.5 mm, center: [25.3 mm - 0.5 mm, (slot_z + 0.5 mm - 1 mm) / 2])
+  }
+  slits = cut(slit_plan)
+  // Columnitas en las ranuras: sostienen el techo al imprimir y dejan una capa de aire para no soldarse
+  // why: sin ellas el plastico colgaba sobre la ranura y la pestana quedaba dura
+  sketch prop_plan on xy(slot_z - 0.7 mm) {
+    props_right = repeat(rect(1.3 mm, 0.8 mm), at: [[half_x + 1.35 mm, -19.5 mm], [half_x + 1.35 mm, -14 mm], [half_x + 1.35 mm, -8.5 mm], [half_x + 1.35 mm, 8.5 mm], [half_x + 1.35 mm, 14 mm], [half_x + 1.35 mm, 19.7 mm]])
+    props_left = repeat(rect(1.3 mm, 0.8 mm), at: [[-half_x - 1.35 mm, -19.5 mm], [-half_x - 1.35 mm, -14 mm], [-half_x - 1.35 mm, -8.5 mm], [-half_x - 1.35 mm, 8.5 mm], [-half_x - 1.35 mm, 14 mm], [-half_x - 1.35 mm, 19.7 mm]])
+  }
+  props = extrude(prop_plan, 1.6 mm)
+
+  // Muescas en las paredes cortas donde enganchan los resaltes de la tapa inferior
+  let catch_z = 3.8 mm
+  sketch usb_notch_plan on yz(10.2 mm) { usb_notch = polygon([[usb_end + 0.1 mm, catch_z - 1.3 mm], [usb_end - 0.9 mm, catch_z - 0.3 mm], [usb_end - 0.9 mm, catch_z + 0.3 mm], [usb_end + 0.1 mm, catch_z + 2 mm]]) }
+  usb_notch = cut(usb_notch_plan, depth: 6.2 mm)
+  sketch ant_notch_plan on yz(-4 mm) { ant_notch = polygon([[ant_end - 0.1 mm, catch_z - 1.3 mm], [ant_end - 0.1 mm, catch_z + 2 mm], [ant_end + 0.9 mm, catch_z + 0.3 mm], [ant_end + 0.9 mm, catch_z - 0.3 mm]]) }
+  ant_notch = cut(ant_notch_plan, depth: 6.2 mm)
+
+  frame print_bed = place(body.bottom, at: [0, 0])
+  frame under = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat = place(origin: [0, 0, seat_z], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,18 @@
+{"title": "Try it", "show": "world", "format": "4.156", "physics": 8, "result": "simulated",
+ "place": "desk",
+ "design": {"fixed": true, "bends": [
+  {"part": "case", "from": ["case.half_x - 3 mm", "-24.6 mm", "-1 mm"], "to": ["case.half_x + 4 mm", "-3 mm", "case.slot_z"]},
+  {"part": "case", "from": ["-case.half_x - 4 mm", "-24.6 mm", "-1 mm"], "to": ["-case.half_x + 3 mm", "-3 mm", "case.slot_z"]},
+  {"part": "case", "from": ["case.half_x - 3 mm", "3 mm", "-1 mm"], "to": ["case.half_x + 4 mm", "24.8 mm", "case.slot_z"]},
+  {"part": "case", "from": ["-case.half_x - 4 mm", "3 mm", "-1 mm"], "to": ["-case.half_x + 3 mm", "24.8 mm", "case.slot_z"]},
+  {"part": "cover", "from": ["-8 mm", "case.usb_end - 0.4 mm", "-3 mm"], "to": ["cover.side + 0.3 mm", "case.usb_end + 2.6 mm", "9 mm"]},
+  {"part": "cover", "from": ["-cover.side - 0.3 mm", "case.ant_end - 2.6 mm", "-3 mm"], "to": ["8 mm", "case.ant_end + 0.4 mm", "9 mm"]}]},
+ "joints": {"lift": {"sound": "plain", "start": "50 mm", "friction": "0.6 N"}, "pull": {"sound": "plain", "start": "-30 mm", "friction": "0.3 N"}},
+ "grips": {"case": {"kind": "claw", "at": [0, 0, "case.zsize"], "from": [0, 0, 1], "thumb": [1, 0, 0]}},
+ "camera": {"from": ["-50 deg", "14 deg"], "at": [0, 0, "38 mm"], "span": "200 mm"},
+ "scenes": [
+  {"title": "Encajar y cerrar", "duration": "8 s", "expect": ["joint of pull over -1 mm", "joint of lift under 1 mm"], "inputs": ["26 mm <= board.width <= 30 mm", "49 mm <= board.length <= 54 mm", "case.pin_clear >= 1.5 mm"],
+   "steps": [
+    {"t": "0.6 s", "for": "1.8 s", "drive": "pull", "to": 0, "steady": true, "most": "60 N", "button": "Encajar la placa"},
+    {"t": "3.2 s", "for": "1.8 s", "drive": "lift", "to": 0, "grip": "case", "steady": true, "most": "60 N", "button": "Cerrar con la tapa"},
+    {"t": "6 s", "for": "1 s", "push": ["case", 0, 0, "case.zmax"], "force": [0, 0, "4 N"], "button": "Tirar hacia arriba"}]}]}

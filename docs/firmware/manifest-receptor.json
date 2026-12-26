@@ -1,0 +1,29 @@
+{
+  "name": "Fresnel Guard - Freenove",
+  "version": "0.1.0",
+  "new_install_prompt_erase": true,
+  "new_install_improv_wait_time": 0,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "receptor-arranque.bin",
+          "offset": 0
+        },
+        {
+          "path": "receptor-particiones.bin",
+          "offset": 32768
+        },
+        {
+          "path": "receptor-otadata.bin",
+          "offset": 57344
+        },
+        {
+          "path": "receptor-programa.bin",
+          "offset": 65536
+        }
+      ]
+    }
+  ]
+}
