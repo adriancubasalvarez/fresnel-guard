@@ -47,7 +47,7 @@ PETG, 0.4 mm nozzle, no glue. Each part comes as 3MF (to print) and STEP (to edi
 | Freenove: front, back cover and 15° stand | [`carcasa/freenove`](carcasa/freenove) | 4 × M3 × 5 mm (board) and 4 × M3 × 8 mm (cover) |
 | Transmitter: snap-fit sleeve and bottom cover, for a 30-pin ESP32 with USB-C | [`carcasa/emisor_clip`](carcasa/emisor_clip) | None |
 
-> The cases are being test-printed. ESP32 boards vary: measure yours before printing the sleeve (it is made for 28.3 × 51.5 mm). The sleeve needs support **only inside its four side slots**: the 3MF has them marked for Bambu Studio (*normal (manual)*, *snug* style). Check them in the preview, and pull them out through the taller part of each slot before fitting the board. The cover needs no supports.
+> The cases are printed and tested. They are also on [MakerWorld](https://makerworld.com/en/models/3921583), with a ready-to-print profile. ESP32 boards vary: measure yours before printing the sleeve (it is made for 28.3 × 51.5 mm). The sleeve needs support **only inside its four side slots**: the 3MF has them marked for Bambu Studio (*normal (manual)*, *snug* style). Check them in the preview, and pull them out through the taller part of each slot before fitting the board. The cover needs no supports.
 
 ## Place it and try it
 
