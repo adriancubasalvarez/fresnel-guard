@@ -16,7 +16,7 @@ struct Vista {
     int pantalla = PRINCIPAL, pagina = 0;
     bool confirmar = false;             // borrar pide un segundo toque
     /* Ajustes */
-    bool ingles = false;
+    bool ingles = true;
     bool sigilo = false;                // sin luces ni sonido; no cambia los demás ajustes
     int luz = LUZ_AVISOS;
     int volumen = 2, brillo = 2;        // volumen 0..3, brillo 0..2

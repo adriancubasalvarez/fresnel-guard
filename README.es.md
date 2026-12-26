@@ -61,7 +61,7 @@ Se calibra sola si se apaga y enciende el emisor, si se acerca una placa (3 s) o
 
 - **Principal:** estado y gráfica de 30 s. Botones: Calibrar, Pausar (no avisa ni apunta), Registro y Ajustes.
 - **Registro:** los últimos 60 cruces, con hace cuánto, duración y caída. «Borrar todo» pide un segundo toque y pone el contador a cero. Se pierde al apagar la placa.
-- **Ajustes** (se guardan): idioma español/inglés, sonido, sensibilidad, brillo (pantalla y luz) y luz de color.
+- **Ajustes** (se guardan): idioma (arranca en inglés; para español, **Settings → Language**), sonido, sensibilidad, brillo (pantalla y luz) y luz de color.
 - **Emisor** (desde Ajustes): su luz azul, ahorro de energía y potencia, por radio. Dice si el emisor lo ha confirmado.
 
 ## Sigilo

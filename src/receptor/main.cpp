@@ -309,7 +309,7 @@ void setup()
     vigilante.sensibilidad(ajustes.getInt("sens", 3));
     vista.volumen = constrain(ajustes.getInt("volumen", 2), 0, 3);
     vista.brillo = constrain(ajustes.getInt("brillo", 2), 0, 2);
-    vista.ingles = ajustes.getBool("ingles", false);
+    vista.ingles = ajustes.getBool("ingles", true);
     vista.luz = constrain(ajustes.getInt("luz_modo", LUZ_AVISOS), 0, NUM_LUZ - 1);
     vista.emisor.led = ajustes.getUChar("e_led", 1) != 0;
     vista.dormir = ajustes.getBool("e_dormir", false);

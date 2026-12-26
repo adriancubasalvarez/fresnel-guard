@@ -62,7 +62,7 @@ It recalibrates by itself when the transmitter restarts, when a board is moved c
 - **Main:** state and a 30 s graph. Calibrate, Pause, Log and Settings.
 - **Stealth** (top left): turns off the transmitter's blue light, the sound and the colour light, and dims the screen to the minimum. Crossings are still logged.
 - **Log:** the last 60 crossings, with how long ago, duration and drop. It is lost when the board is switched off.
-- **Settings:** language (Spanish/English), sound, sensitivity, brightness and colour light.
+- **Settings:** language (English by default, or Spanish), sound, sensitivity, brightness and colour light.
 - **Transmitter:** its blue light, power saving, signal power and "Sleep when paused", by radio. That last one is off by default: many power banks switch off when the transmitter sleeps, and then have to be turned on by hand.
 
 The transmitter's red power LED cannot be turned off by software: cover it.
