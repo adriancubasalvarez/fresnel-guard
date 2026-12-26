@@ -8,6 +8,8 @@ An invisible tripwire made with **two ESP32 boards and nothing else**: no laser,
 
 ![Fresnel Guard: a hand crosses between the two boards and the screen turns red](docs/img/fresnel-guard.jpg)
 
+▶ **[Watch the video](https://youtu.be/7DToYqrkJKM)** (5:34)
+
 ![Line clear, movement nearby and crossing](docs/img/barrera.svg)
 
 **Why does it work?** [The physics, in plain words](PHYSICS.md).

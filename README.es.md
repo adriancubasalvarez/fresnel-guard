@@ -8,6 +8,8 @@ Una barrera invisible hecha con **dos ESP32 y nada más**: sin láser, sin cáma
 
 ![Fresnel Guard: una mano cruza entre las dos placas y la pantalla se pone roja](docs/img/fresnel-guard.jpg)
 
+▶ **[Ver el vídeo](https://youtu.be/7DToYqrkJKM)** (5:34, en inglés)
+
 ![Línea libre, movimiento cerca y cruce](docs/img/barrera.svg)
 
 **¿Por qué funciona?** [La física, explicada sin fórmulas raras](FUNDAMENTOS.md).
