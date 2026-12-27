@@ -218,7 +218,16 @@ static void atender_usb(uint32_t ahora)
         case 'a': pulsar(AHORRO, ahora); Serial.printf("# ahorro del emisor %d\n", vista.emisor.ahorro); break;
         case 'w': pulsar(POTENCIA, ahora); Serial.printf("# potencia del emisor %d\n", vista.emisor.potencia); break;
         case 'd': pulsar(DORMIR, ahora); Serial.printf("# dormir en pausa %d\n", vista.dormir); break;
-        case '?': Serial.println("# c calibrar, p pausa, s sigilo, e led, a ahorro, w potencia, d dormir en pausa, i idioma, l ver registro, b borrar registro"); break;
+        case 't':                       // prueba del LED
+            for (int i = 0; i < 3; i++) {
+                static const char *const N[3] = {"rojo", "verde", "azul"};
+                placa_luz({(uint8_t)(i == 0 ? 255 : 0), (uint8_t)(i == 1 ? 255 : 0), (uint8_t)(i == 2 ? 255 : 0)});
+                Serial.printf("# LED %s\n", N[i]);
+                delay(1500);
+            }
+            placa_luz({0, 0, 0});
+            break;
+        case '?': Serial.println("# t probar el LED, c calibrar, p pausa, s sigilo, e led, a ahorro, w potencia, d dormir en pausa, i idioma, l ver registro, b borrar registro"); break;
         }
     }
 }
