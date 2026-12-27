@@ -20,7 +20,7 @@ Una barrera invisible hecha con **dos ESP32 y nada más**: sin láser, sin cáma
 
 | | Básica | Con dirección (opcional) |
 |---|---|---|
-| Receptor | Freenove FNK0104, versión «2.8 Inch IPS Touch» | La misma |
+| Receptor | Freenove FNK0104, versión «2.8 Inch IPS Touch», o la CYD de Freenove FNK0114F (sonido sin probar) | La misma |
 | Emisores | **1** ESP32 normal, S3 o C3 | **2** |
 | Qué dice | Alguien cruza | Alguien viene o se va |
 | Alimentación | USB en cada placa (cargador o powerbank) | Igual |
@@ -33,7 +33,9 @@ No usa el router, no se conecta a ninguna red y no lee tus datos. Es un aviso, *
 
 **Con PlatformIO**, según la placa:
 
-    pio run -e receptor -t upload        Freenove
+    pio run -e receptor -t upload        Freenove FNK0104
+    pio run -e receptor_cyd_freenove -t upload    CYD Freenove FNK0114F
+    pio run -e receptor_cyd -t upload    CYD ESP32-2432S028 (sin probar en una placa real)
     pio run -e emisor_esp32 -t upload    ESP32 normal
     pio run -e emisor_s3 -t upload       ESP32-S3
     pio run -e emisor_c3 -t upload       ESP32-C3
@@ -46,7 +48,7 @@ PETG, boquilla de 0,4 mm, sin pegamento. Cada pieza viene en 3MF (para imprimir)
 
 | Carcasa | Archivos | Tornillos |
 |---|---|---|
-| Freenove: frontal, tapa trasera y soporte a 15° | [`carcasa/freenove`](carcasa/freenove) | 4 × M3 × 5 mm (placa) y 4 × M3 × 8 mm (tapa) |
+| Freenove FNK0104: frontal, tapa trasera y soporte a 15° | [`carcasa/freenove`](carcasa/freenove) | 4 × M3 × 5 mm (placa) y 4 × M3 × 8 mm (tapa) |
 | Emisor: funda a presión y tapa inferior, para un ESP32 de 30 pines con USB-C | [`carcasa/emisor_clip`](carcasa/emisor_clip) | Ninguno |
 
 > Las carcasas están impresas y probadas. También están en [MakerWorld](https://makerworld.com/en/models/3921583), con el perfil listo para imprimir. Las placas ESP32 varían: mide la tuya antes de imprimir la funda (está hecha para 28,3 × 51,5 mm). La funda lleva soporte **solo dentro de sus cuatro ranuras laterales**: el 3MF las trae marcadas para Bambu Studio (*normal (manual)*, estilo *ajustado*). Compruébalo en la vista previa y sácalo por el tramo alto de cada ranura antes de meter la placa. La tapa no necesita soportes.
@@ -96,7 +98,7 @@ Carga otro ESP32 como segundo emisor y ponlo más lejos de la puerta. La Freenov
 
 Columnas: ms, caída en dB, umbral en dB, nivel de movimiento, paquetes/s, medidas/s, RSSI, estado (0 calibrando, 1 sin señal, 2 libre, 3 cerca, 4 cortada), cruces, estado de la segunda línea y enlace (0 no se oye el emisor, 1 emisor antiguo, 2 enviando orden, 3 confirmada).
 
-Teclas: `c` calibrar, `p` pausa, `s` sigilo, `e` luz del emisor, `a` ahorro, `w` potencia, `d` dormir en pausa, `i` idioma, `l` ver el registro, `b` borrarlo, `?` ayuda.
+Teclas: `c` calibrar, `p` pausa, `s` sigilo, `e` luz del emisor, `a` ahorro, `w` potencia, `d` dormir en pausa, `i` idioma, `l` ver el registro, `b` borrarlo, `t` probar el LED de color, `?` ayuda.
 
 ## Archivos
 
@@ -104,7 +106,7 @@ Teclas: `c` calibrar, `p` pausa, `s` sigilo, `e` luz del emisor, `a` ahorro, `w`
 - `include/vigilante.h`: registro, pausa y dirección con dos líneas.
 - `include/luz.h`: colores del LED.
 - `include/enlace.h`: canal WiFi, paquetes y órdenes al emisor.
-- `src/emisor/`, `src/receptor/`: los dos programas.
+- `src/emisor/`, `src/receptor/`: los dos programas. Lo propio de cada pantalla está en `freenove.cpp` y `cyd/`.
 - `pruebas/prueba_pc.cpp`: pruebas con señal simulada (`pio run -e pc`).
 
 ## Pruebas

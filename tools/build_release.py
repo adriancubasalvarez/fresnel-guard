@@ -23,6 +23,7 @@ S3 = ("esp32s3", "ESP32-S3", 0x0, "4MB", "80m")
 C3 = ("esp32c3", "ESP32-C3", 0x0, "4MB", "80m")
 PROGRAMAS = {
     "receptor": ("Fresnel Guard - Freenove", {"receptor": ("esp32s3", "ESP32-S3", 0x0, "16MB", "80m")}),
+    "receptor_cyd": ("Fresnel Guard - CYD Freenove", {"receptor_cyd_freenove": ESP32}),
     "emisor": ("Fresnel Guard - Emisor / Transmitter", {"emisor_esp32": ESP32, "emisor_s3": S3, "emisor_c3": C3}),
     "emisor2": ("Fresnel Guard - Emisor 2 / Transmitter 2", {"emisor2_esp32": ESP32, "emisor2_s3": S3, "emisor2_c3": C3}),
 }

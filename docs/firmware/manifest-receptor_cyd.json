@@ -1,0 +1,29 @@
+{
+  "name": "Fresnel Guard - CYD Freenove",
+  "version": "0.2.0",
+  "new_install_prompt_erase": true,
+  "new_install_improv_wait_time": 0,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        {
+          "path": "receptor_cyd_freenove-arranque.bin",
+          "offset": 4096
+        },
+        {
+          "path": "receptor_cyd_freenove-particiones.bin",
+          "offset": 32768
+        },
+        {
+          "path": "receptor_cyd_freenove-otadata.bin",
+          "offset": 57344
+        },
+        {
+          "path": "receptor_cyd_freenove-programa.bin",
+          "offset": 65536
+        }
+      ]
+    }
+  ]
+}

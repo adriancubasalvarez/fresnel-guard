@@ -20,7 +20,7 @@ An invisible tripwire made with **two ESP32 boards and nothing else**: no laser,
 
 | | Basic | With direction (optional) |
 |---|---|---|
-| Receiver | Freenove FNK0104, "2.8 Inch IPS Touch" version | Same |
+| Receiver | Freenove FNK0104, "2.8 Inch IPS Touch" version, or Freenove CYD FNK0114F (sound not tested yet) | Same |
 | Transmitters | **1** classic ESP32, S3 or C3 | **2** |
 | What it tells you | Someone crosses | Someone is coming or leaving |
 | Power | USB on each board (charger or power bank) | Same |
@@ -33,7 +33,9 @@ It does not use your router, join any network or read your data. It is a notice,
 
 **With PlatformIO:**
 
-    pio run -e receptor -t upload        Freenove
+    pio run -e receptor -t upload        Freenove FNK0104
+    pio run -e receptor_cyd_freenove -t upload    Freenove CYD FNK0114F
+    pio run -e receptor_cyd -t upload    CYD ESP32-2432S028 (not tested on a real board yet)
     pio run -e emisor_esp32 -t upload    classic ESP32
     pio run -e emisor_s3 -t upload       ESP32-S3
     pio run -e emisor_c3 -t upload       ESP32-C3
@@ -46,7 +48,7 @@ PETG, 0.4 mm nozzle, no glue. Each part comes as 3MF (to print) and STEP (to edi
 
 | Case | Files | Screws |
 |---|---|---|
-| Freenove: front, back cover and 15° stand | [`carcasa/freenove`](carcasa/freenove) | 4 × M3 × 5 mm (board) and 4 × M3 × 8 mm (cover) |
+| Freenove FNK0104: front, back cover and 15° stand | [`carcasa/freenove`](carcasa/freenove) | 4 × M3 × 5 mm (board) and 4 × M3 × 8 mm (cover) |
 | Transmitter: snap-fit sleeve and bottom cover, for a 30-pin ESP32 with USB-C | [`carcasa/emisor_clip`](carcasa/emisor_clip) | None |
 
 > The cases are printed and tested. They are also on [MakerWorld](https://makerworld.com/en/models/3921583), with a ready-to-print profile. ESP32 boards vary: measure yours before printing the sleeve (it is made for 28.3 × 51.5 mm). The sleeve needs support **only inside its four side slots**: the 3MF has them marked for Bambu Studio (*normal (manual)*, *snug* style). Check them in the preview, and pull them out through the taller part of each slot before fitting the board. The cover needs no supports.
