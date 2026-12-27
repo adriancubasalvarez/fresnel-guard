@@ -1,5 +1,5 @@
 /**
- * Barrera WiFi: receptor en la Freenove FNK0104 (ESP32-S3).
+ * Barrera WiFi: receptor. Lo propio de cada placa está en hardware.h.
  *
  * Escucha los paquetes del emisor y avisa cuando alguien corta la línea entre
  * las dos antenas. No se conecta a ninguna red.
@@ -7,50 +7,15 @@
 #include <Arduino.h>
 #include <Preferences.h>
 #include <WiFi.h>
-#include <Wire.h>
 #include <esp_now.h>
 #include <esp_wifi.h>
 
 #include "../../include/enlace.h"
-#include "dibujo.h"
+#include "hardware.h"
 #include "sonido.h"
-
-/* Pines comprobados en Radio Mundial */
-#define PIN_SDA 16
-#define PIN_SCL 15
-#define PIN_TOUCH_RST 18
-#define PIN_LED_RGB 42
-
-class Pantalla : public lgfx::LGFX_Device {
-    lgfx::Panel_ILI9341 panel;
-    lgfx::Bus_SPI bus;
-    lgfx::Light_PWM luz;
-public:
-    Pantalla()
-    {
-        auto b = bus.config();
-        b.spi_host = SPI2_HOST;
-        b.freq_write = 40000000;
-        b.pin_sclk = 12; b.pin_mosi = 11; b.pin_miso = 13; b.pin_dc = 46;
-        bus.config(b);
-        panel.setBus(&bus);
-        auto p = panel.config();
-        p.pin_cs = 10; p.pin_rst = -1;
-        p.panel_width = 240; p.panel_height = 320;
-        p.invert = true; p.bus_shared = false;
-        panel.config(p);
-        auto l = luz.config();
-        l.pin_bl = 45; l.freq = 12000; l.pwm_channel = 7;
-        luz.config(l);
-        panel.setLight(&luz);
-        setPanel(&panel);
-    }
-};
 
 struct Paquete { int8_t csi[Detector::BYTES_CSI]; int8_t rssi; uint8_t linea; };
 
-static Pantalla lcd;
-static LGFX_Sprite lienzo(&lcd);
 static Vigilante vigilante;
 static Vista vista;
 static Preferences ajustes;
@@ -160,29 +125,13 @@ static bool iniciar_radio()
         && esp_wifi_set_csi(true) == ESP_OK;
 }
 
-/* ---------- Táctil FT6336 ---------- */
-
-static bool tocar(int &x, int &y)
-{
-    uint8_t d[5];
-    Wire.beginTransmission(0x38);
-    Wire.write(0x02);
-    if (Wire.endTransmission(false) != 0 || Wire.requestFrom(0x38, 5) != 5) return false;
-    for (uint8_t &b : d) b = Wire.read();
-    int dedos = d[0] & 0x0F;
-    if (dedos == 0 || dedos > 2) return false;
-    int px = (d[1] & 0x0F) << 8 | d[2], py = (d[3] & 0x0F) << 8 | d[4];
-    /* Giro y corrección medidos en la placa para Radio Mundial */
-    x = constrain(((319 - py) * 1132 - 25100) / 1000, 0, 319);
-    y = constrain((px * 1174 - 26700) / 1000, 0, 239);
-    return true;
-}
+/* ---------- Ajustes y botones ---------- */
 
 /* Pone el brillo y el volumen que tocan según los ajustes y el sigilo */
 static void aplicar()
 {
     static const uint8_t NIVEL[3] = {40, 110, 200};
-    lcd.setBrightness(vista.sigilo ? 8 : NIVEL[vista.brillo]);
+    placa_brillo(vista.sigilo ? 8 : NIVEL[vista.brillo]);
     sonido_volumen(vista.sigilo ? 0 : vista.volumen);
 }
 
@@ -232,7 +181,7 @@ static void atender_tactil(uint32_t ahora)
 {
     static bool antes = false;
     int x, y;
-    bool toca = tocar(x, y);
+    bool toca = placa_tocar(x, y);
     if (toca && !antes) pulsar(boton_en(vista.pantalla, x, y), ahora);
     antes = toca;
 }
@@ -244,7 +193,7 @@ static void atender_luz(uint32_t ahora)
     Color c = color_luz(vigilante, vista.sigilo ? LUZ_NO : vista.luz, vista.brillo, ahora);
     if (memcmp(&c, &antes, sizeof c) == 0) return;
     antes = c;
-    neopixelWrite(PIN_LED_RGB, c.r, c.g, c.b);
+    placa_luz(c);
 }
 
 /* Una letra por USB hace lo mismo que el botón */
@@ -278,32 +227,22 @@ static void atender_usb(uint32_t ahora)
 
 static void parar(const char *que)
 {
-    lcd.setBrightness(110);
     Serial.printf("# ERROR: %s\n", que);
-    lcd.fillScreen(0);
-    lcd.setFont(&fonts::DejaVu18);
-    lcd.drawString(que, 10, 100);
+    placa_error(que);
     while (true) delay(1000);
 }
 
 void setup()
 {
     Serial.begin(115200);
+#if ARDUINO_USB_CDC_ON_BOOT
     /* Que no se frene sin ordenador. Nunca 0: la librería (HWCDC 2.0.17) le
      * resta 1 y se queda esperando hasta que alguien abre el puerto */
     Serial.setTxTimeoutMs(1);
-    lcd.init();
-    lcd.setBrightness(0);               // hasta saber si está en sigilo
-    lcd.setRotation(1);
-    lienzo.setPsram(true);
-    lienzo.setColorDepth(16);
-    if (!lienzo.createSprite(320, 240)) parar("Falta memoria PSRAM");
-    pinMode(PIN_TOUCH_RST, OUTPUT);
-    digitalWrite(PIN_TOUCH_RST, LOW);
-    delay(10);
-    digitalWrite(PIN_TOUCH_RST, HIGH);
-    delay(300);
-    Wire.begin(PIN_SDA, PIN_SCL, 400000);
+#endif
+    /* A oscuras hasta saber si está en sigilo */
+    if (!placa_pantalla()) parar("Falta memoria");
+    placa_iniciar();
 
     ajustes.begin("barrera");
     vigilante.sensibilidad(ajustes.getInt("sens", 3));
@@ -316,7 +255,6 @@ void setup()
     vista.emisor.ahorro = ajustes.getUChar("e_ahorro", 0) != 0;
     vista.emisor.potencia = min<uint8_t>(2, ajustes.getUChar("e_potencia", 2));
     vista.sigilo = ajustes.getBool("sigilo", false);
-    neopixelWrite(PIN_LED_RGB, 0, 0, 0);
     bool suena = sonido_iniciar();
     aplicar();
     cola = xQueueCreate(64, sizeof(Paquete));
@@ -371,8 +309,7 @@ void loop()
     atender_luz(ahora);
     if (ahora - tDibujo >= 66) {
         tDibujo = ahora;
-        dibujar(lienzo, vigilante, vista, ahora);
-        lienzo.pushSprite(0, 0);
+        placa_pintar(vigilante, vista, ahora);
     }
     delay(2);
 }

@@ -7,6 +7,7 @@
 #include <filesystem>
 #include <random>
 #include "../src/receptor/dibujo.h"
+#include "../src/receptor/franjas.h"
 
 using C = std::complex<double>;
 static std::mt19937 azar;
@@ -125,9 +126,17 @@ static void comprobarVigilante()
     LGFX_Sprite s;
     s.setColorDepth(16);
     s.createSprite(320, 240);
+    /* La CYD dibuja por franjas: tiene que salir lo mismo */
+    static Franjas franjas;
+    comprobar(franjas.crear(), "crea las franjas de la CYD");
+    int distintos = 0, trozos = 0;
     auto foto = [&](int pantalla, bool ingles, const char *nombre) {
         vista.pantalla = pantalla; vista.ingles = ingles;
         dibujar(s, w, vista, e.t); guardar(s, nombre);
+        franjas.pintar([&](lgfx::LGFXBase &g) { dibujar(g, w, vista, e.t); }, [&](int y, const lgfx::swap565_t *p) {
+            trozos++;
+            distintos += memcmp(p, (const uint8_t *)s.getBuffer() + y * 640, Franjas::FILAS * 640) != 0;
+        });
     };
     w.calibrar(e.t); w.borrar(e.t);
     e.correr(3); foto(PRINCIPAL, false, "01");
@@ -166,6 +175,8 @@ static void comprobarVigilante()
     comprobar(w.cuantos() == Vigilante::MAXIMO && w.evento(0).numero == w.total(), "guarda los ultimos 60");
     w.borrar(e.t); vista.confirmar = false; foto(REGISTRO, false, "10");
     comprobar(w.cuantos() == 0 && w.total() == 0, "borrar deja el registro a cero");
+    printf("Franjas distintas: %d de %d\n", distintos, trozos);
+    comprobar(trozos == 17 * 5 && distintos == 0, "por franjas sale la misma imagen");
     e.cortar(0);
     comprobar(w.total() == 1, "y vuelve a contar desde 1");
     comprobar(boton_en(PRINCIPAL, 40, 220) == CALIBRAR && boton_en(PRINCIPAL, 120, 220) == PAUSA && boton_en(PRINCIPAL, 200, 220) == VER_REGISTRO
