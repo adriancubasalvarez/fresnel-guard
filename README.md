@@ -85,6 +85,8 @@ The source code comments are in Spanish.
 
 It is free. If you find it useful, you can [☕ buy me a coffee](https://buymeacoffee.com/adriancubas).
 
+More projects on my YouTube channel: [@AdrianCubas1980](https://www.youtube.com/@AdrianCubas1980).
+
 ## Licenses
 
 - **Code:** GPL-3.0, see [`LICENSE`](LICENSE).
